@@ -1,0 +1,10 @@
+id	origin	destination	mode	date	waypoints	note
+1	Narita International Airport	Tokyo Station	transit	2026-04-01		落地当天进市区
+2	Tokyo Station	Kyoto Station	火车	2026-04-03		新干线 Nozomi
+3	Kyoto Station	Fushimi Inari Taisha	transit	2026-04-04		清晨去避开人流
+4	京都駅	大阪城公園	公共交通	2026-04-05		
+5	Hongdae, Seoul	Gyeongbokgung Palace	步行	2026-04-07		想确认是否真能走
+6	Zurich HB	Interlaken Ost	transit	2026-05-02		山区线路，班次稀疏
+7	Interlaken	Zermatt	自驾	2026-05-03	Kandersteg	Zermatt 禁私家车，需核实
+8	上海虹桥站	杭州东站	火车	2026-04-10		Google 无大陆铁路数据，需 12306
+9	Reykjavik	Vik	driving	2026-06-11	Selfoss;Seljalandsfoss	含两个停靠点

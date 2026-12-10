@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行程验证 · routes</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+         margin: 0; padding: 24px; line-height: 1.5; color: #16191f; background: #fff; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: #545b64; font-size: 13px; margin-bottom: 16px; }
+  .tips { background: #f2f8fd; border-left: 4px solid #0972d3; padding: 12px 16px;
+          font-size: 13px; margin-bottom: 20px; }
+  .tips ul { margin: 6px 0 0; padding-left: 20px; }
+  .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button { font: inherit; padding: 6px 14px; border: 1px solid #0972d3; background: #0972d3;
+           color: #fff; border-radius: 4px; cursor: pointer; }
+  button.ghost { background: #fff; color: #0972d3; }
+  button:focus-visible { outline: 3px solid #f90; outline-offset: 2px; }
+  #summary { font-size: 13px; color: #545b64; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  caption { text-align: left; font-size: 13px; color: #545b64; padding-bottom: 8px; }
+  th, td { border: 1px solid #d5dbdb; padding: 8px 10px; text-align: left; vertical-align: top; }
+  thead th { position: sticky; top: 0; background: #f2f3f3; z-index: 1; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tr.done { background: #f0fbf4 !important; }
+  tr.bad { background: #fdf3f1 !important; }
+  a { color: #0972d3; }
+  a.open { font-weight: 600; white-space: nowrap; }
+  .sub { color: #656d78; font-size: 12px; }
+  .warn { color: #8a5300; font-size: 12px; display: block; margin-top: 4px; }
+  .when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type=text], select { font: inherit; padding: 4px 6px; border: 1px solid #aab7b8;
+                             border-radius: 3px; background: #fff; color: inherit; width: 100%;
+                             box-sizing: border-box; }
+  input[type=text] { min-width: 90px; }
+  .u { font-size: 11px; color: #7d8998; word-break: break-all; display: block; margin-top: 4px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #16191f; color: #e9ebed; }
+    .tips { background: #192534; border-color: #539fe5; }
+    th, td { border-color: #414d5c; }
+    thead th { background: #232f3e; }
+    tbody tr:nth-child(even) { background: #1b232d; }
+    tr.done { background: #1c2b22 !important; }
+    tr.bad { background: #2b1d1b !important; }
+    a, button.ghost { color: #539fe5; }
+    button.ghost { background: transparent; border-color: #539fe5; }
+    input[type=text], select { background: #16191f; color: #e9ebed; border-color: #5f6b7a; }
+  }
+</style>
+</head>
+<body>
+<h1>行程验证 · routes</h1>
+<p class="meta">来源 <code>routes.tsv</code> · 共 9 条 · 生成于 2026-08-30 12:30</p>
+
+<div class="tips">
+  <strong>验证流程</strong>
+  <ul>
+    <li>点“打开”在新标签查看路线，公共交通请在页面左上角时间面板把日期改成“计划日期”列的值，再看班次和耗时。</li>
+    <li>把结果填进“实际耗时”，在“结论”里选通过/存疑/失败。填写内容存在浏览器本地，刷新不丢。</li>
+    <li>地名有歧义时（同名城市、模糊路名），点起点或终点旁的“地点”链接确认 Google 认成了哪里。</li>
+    <li>中国大陆的铁路和长途汽车班次 Google Maps 基本没有数据，这类行程请用 12306 或客运官网核对。</li>
+  </ul>
+</div>
+
+<div class="bar">
+  <button type="button" id="export">导出结果 TSV</button>
+  <button type="button" class="ghost" id="reset">清空填写</button>
+  <span id="summary" role="status" aria-live="polite"></span>
+</div>
+
+<table>
+  <caption>逐条核对行程；“实际耗时”填你在 Google 上看到的结果。</caption>
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">起点 → 终点</th>
+      <th scope="col">方式</th>
+      <th scope="col">计划日期</th>
+      <th scope="col">链接</th>
+      <th scope="col">实际耗时</th>
+      <th scope="col">结论</th>
+      <th scope="col">核对备注</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr data-id="1" data-origin="Narita International Airport" data-destination="Tokyo Station" data-mode="transit" data-date="2026-04-01 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Narita%20International%20Airport&amp;destination=Tokyo%20Station&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td>1</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Narita%20International%20Airport&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Narita International Airport</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Tokyo%20Station&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Tokyo Station</a><span class="sub"><br>落地当天进市区</span></td>
+      <td>公共交通</td>
+      <td class="when">2026-04-01 周三</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Narita%20International%20Airport&amp;destination=Tokyo%20Station&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Narita%20International%20Airport&amp;destination=Tokyo%20Station&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="1" data-field="actual" aria-label="第 1 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="1" data-field="status" aria-label="第 1 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="1" data-field="checknote" aria-label="第 1 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="2" data-origin="Tokyo Station" data-destination="Kyoto Station" data-mode="transit" data-date="2026-04-03 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Tokyo%20Station&amp;destination=Kyoto%20Station&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td>2</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Tokyo%20Station&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Tokyo Station</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Kyoto%20Station&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Kyoto Station</a><span class="sub"><br>新干线 Nozomi</span></td>
+      <td>公共交通<span class="sub"><br>火车</span></td>
+      <td class="when">2026-04-03 周五</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Tokyo%20Station&amp;destination=Kyoto%20Station&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Tokyo%20Station&amp;destination=Kyoto%20Station&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="2" data-field="actual" aria-label="第 2 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="2" data-field="status" aria-label="第 2 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="2" data-field="checknote" aria-label="第 2 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="3" data-origin="Kyoto Station" data-destination="Fushimi Inari Taisha" data-mode="transit" data-date="2026-04-04 周六" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Kyoto%20Station&amp;destination=Fushimi%20Inari%20Taisha&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td>3</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Kyoto%20Station&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Kyoto Station</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Fushimi%20Inari%20Taisha&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Fushimi Inari Taisha</a><span class="sub"><br>清晨去避开人流</span></td>
+      <td>公共交通</td>
+      <td class="when">2026-04-04 周六</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Kyoto%20Station&amp;destination=Fushimi%20Inari%20Taisha&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Kyoto%20Station&amp;destination=Fushimi%20Inari%20Taisha&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="3" data-field="actual" aria-label="第 3 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="3" data-field="status" aria-label="第 3 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="3" data-field="checknote" aria-label="第 3 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="4" data-origin="京都駅" data-destination="大阪城公園" data-mode="transit" data-date="2026-04-05 周日" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%BA%AC%E9%83%BD%E9%A7%85&amp;destination=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%85%AC%E5%9C%92&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td>4</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BA%AC%E9%83%BD%E9%A7%85&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">京都駅</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%85%AC%E5%9C%92&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">大阪城公園</a></td>
+      <td>公共交通</td>
+      <td class="when">2026-04-05 周日</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%BA%AC%E9%83%BD%E9%A7%85&amp;destination=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%85%AC%E5%9C%92&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E4%BA%AC%E9%83%BD%E9%A7%85&amp;destination=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%85%AC%E5%9C%92&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="4" data-field="actual" aria-label="第 4 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="4" data-field="status" aria-label="第 4 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="4" data-field="checknote" aria-label="第 4 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="5" data-origin="Hongdae, Seoul" data-destination="Gyeongbokgung Palace" data-mode="walking" data-date="2026-04-07 周二" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Hongdae%2C%20Seoul&amp;destination=Gyeongbokgung%20Palace&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US">
+      <td>5</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Hongdae%2C%20Seoul&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Hongdae, Seoul</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Gyeongbokgung%20Palace&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Gyeongbokgung Palace</a><span class="sub"><br>想确认是否真能走</span></td>
+      <td>步行</td>
+      <td class="when">2026-04-07 周二</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Hongdae%2C%20Seoul&amp;destination=Gyeongbokgung%20Palace&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Hongdae%2C%20Seoul&amp;destination=Gyeongbokgung%20Palace&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="5" data-field="actual" aria-label="第 5 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="5" data-field="status" aria-label="第 5 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="5" data-field="checknote" aria-label="第 5 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="6" data-origin="Zurich HB" data-destination="Interlaken Ost" data-mode="transit" data-date="2026-05-02 周六" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Zurich%20HB&amp;destination=Interlaken%20Ost&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td>6</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Zurich%20HB&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Zurich HB</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Interlaken%20Ost&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Interlaken Ost</a><span class="sub"><br>山区线路，班次稀疏</span></td>
+      <td>公共交通</td>
+      <td class="when">2026-05-02 周六</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Zurich%20HB&amp;destination=Interlaken%20Ost&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Zurich%20HB&amp;destination=Interlaken%20Ost&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="6" data-field="actual" aria-label="第 6 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="6" data-field="status" aria-label="第 6 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="6" data-field="checknote" aria-label="第 6 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="7" data-origin="Interlaken" data-destination="Zermatt" data-mode="driving" data-date="2026-05-03 周日" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Interlaken&amp;destination=Zermatt&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=Kandersteg">
+      <td>7</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Interlaken&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Interlaken</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Zermatt&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Zermatt</a><span class="sub"><br>途经 Kandersteg</span><span class="sub"><br>Zermatt 禁私家车，需核实</span></td>
+      <td>自驾</td>
+      <td class="when">2026-05-03 周日</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Interlaken&amp;destination=Zermatt&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=Kandersteg" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Interlaken&amp;destination=Zermatt&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=Kandersteg</span></td>
+      <td><input type="text" data-row="7" data-field="actual" aria-label="第 7 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="7" data-field="status" aria-label="第 7 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="7" data-field="checknote" aria-label="第 7 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="8" data-origin="上海虹桥站" data-destination="杭州东站" data-mode="transit" data-date="2026-04-10 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%8A%E6%B5%B7%E8%99%B9%E6%A1%A5%E7%AB%99&amp;destination=%E6%9D%AD%E5%B7%9E%E4%B8%9C%E7%AB%99&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td>8</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B8%8A%E6%B5%B7%E8%99%B9%E6%A1%A5%E7%AB%99&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">上海虹桥站</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%AD%E5%B7%9E%E4%B8%9C%E7%AB%99&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">杭州东站</a><span class="sub"><br>Google 无大陆铁路数据，需 12306</span></td>
+      <td>公共交通<span class="sub"><br>火车</span></td>
+      <td class="when">2026-04-10 周五</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%8A%E6%B5%B7%E8%99%B9%E6%A1%A5%E7%AB%99&amp;destination=%E6%9D%AD%E5%B7%9E%E4%B8%9C%E7%AB%99&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%8A%E6%B5%B7%E8%99%B9%E6%A1%A5%E7%AB%99&amp;destination=%E6%9D%AD%E5%B7%9E%E4%B8%9C%E7%AB%99&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td><input type="text" data-row="8" data-field="actual" aria-label="第 8 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="8" data-field="status" aria-label="第 8 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="8" data-field="checknote" aria-label="第 8 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+    <tr data-id="9" data-origin="Reykjavik" data-destination="Vik" data-mode="driving" data-date="2026-06-11 周四" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Reykjavik&amp;destination=Vik&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=Selfoss%7CSeljalandsfoss">
+      <td>9</td>
+      <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Reykjavik&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Reykjavik</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Vik&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Vik</a><span class="sub"><br>途经 Selfoss → Seljalandsfoss</span><span class="sub"><br>含两个停靠点</span></td>
+      <td>自驾</td>
+      <td class="when">2026-06-11 周四</td>
+      <td><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Reykjavik&amp;destination=Vik&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=Selfoss%7CSeljalandsfoss" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Reykjavik&amp;destination=Vik&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=Selfoss%7CSeljalandsfoss</span></td>
+      <td><input type="text" data-row="9" data-field="actual" aria-label="第 9 条实际耗时" placeholder="如 2h40m"></td>
+      <td><select data-row="9" data-field="status" aria-label="第 9 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td><input type="text" data-row="9" data-field="checknote" aria-label="第 9 条核对备注" placeholder="班次/换乘/问题"></td>
+    </tr>
+  </tbody>
+</table>
+
+<script>
+(function () {
+  var KEY = "mapcheck:" + document.title;
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+
+  var fields = Array.prototype.slice.call(document.querySelectorAll("[data-row]"));
+
+  function save() {
+    state = {};
+    fields.forEach(function (el) {
+      var id = el.dataset.row, k = el.dataset.field;
+      if (!el.value) return;
+      (state[id] = state[id] || {})[k] = el.value;
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function paint() {
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) {
+      var sel = tr.querySelector("[data-field=status]");
+      tr.classList.toggle("done", sel.value === "pass");
+      tr.classList.toggle("bad", sel.value === "fail" || sel.value === "doubt");
+    });
+    var counts = { pass: 0, fail: 0, doubt: 0, "": 0 };
+    document.querySelectorAll("[data-field=status]").forEach(function (s) {
+      counts[s.value] = (counts[s.value] || 0) + 1;
+    });
+    document.getElementById("summary").textContent =
+      "通过 " + counts.pass + " · 存疑 " + counts.doubt +
+      " · 失败 " + counts.fail + " · 未验证 " + counts[""];
+  }
+
+  fields.forEach(function (el) {
+    var saved = state[el.dataset.row];
+    if (saved && saved[el.dataset.field] != null) el.value = saved[el.dataset.field];
+    el.addEventListener("change", function () { save(); paint(); });
+    el.addEventListener("input", save);
+  });
+  paint();
+
+  document.getElementById("export").addEventListener("click", function () {
+    var head = ["id", "origin", "destination", "mode", "date",
+                "actual", "status", "check_note", "url"];
+    var lines = [head.join("\t")];
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) {
+      function f(name) {
+        var el = tr.querySelector("[data-field=" + name + "]");
+        return (el ? el.value : "").replace(/[\t\r\n]+/g, " ");
+      }
+      lines.push([tr.dataset.id, tr.dataset.origin, tr.dataset.destination,
+                  tr.dataset.mode, tr.dataset.date,
+                  f("actual"), f("status"), f("checknote"), tr.dataset.url].join("\t"));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "verify_result.tsv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("清空所有已填写的实际耗时和结论？")) return;
+    fields.forEach(function (el) { el.value = ""; });
+    save(); paint();
+  });
+})();
+</script>
+</body>
+</html>

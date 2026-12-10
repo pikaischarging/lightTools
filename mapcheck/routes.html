@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行程验证 · routes</title>
+<style>
+  :root { color-scheme: light dark; --bd: #d5dbdb; }
+  body { font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+         margin: 0; padding: 24px; line-height: 1.5; color: #16191f; background: #fff; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: #545b64; font-size: 13px; margin-bottom: 16px; }
+  .tips { background: #f2f8fd; border-left: 4px solid #0972d3; padding: 12px 16px;
+          font-size: 13px; margin-bottom: 20px; }
+  .tips ul { margin: 6px 0 0; padding-left: 20px; }
+  .tips summary { cursor: pointer; font-weight: 600; }
+  .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button { font: inherit; padding: 6px 14px; border: 1px solid #0972d3; background: #0972d3;
+           color: #fff; border-radius: 4px; cursor: pointer; }
+  button.ghost { background: #fff; color: #0972d3; }
+  button:focus-visible { outline: 3px solid #f90; outline-offset: 2px; }
+  #summary { font-size: 13px; color: #545b64; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  caption { text-align: left; font-size: 13px; color: #545b64; padding-bottom: 8px; }
+  th, td { border: 1px solid var(--bd); padding: 8px 10px; text-align: left; vertical-align: top; }
+  thead th { position: sticky; top: 0; background: #f2f3f3; z-index: 1; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tr.done { background: #f0fbf4 !important; }
+  tr.bad { background: #fdf3f1 !important; }
+  a { color: #0972d3; }
+  a.open { font-weight: 600; white-space: nowrap; }
+  .sub { color: #656d78; font-size: 12px; }
+  .warn { color: #8a5300; font-size: 12px; display: block; margin-top: 4px; }
+  .when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type=text], select, textarea { font: inherit; padding: 4px 6px; border: 1px solid #aab7b8;
+                             border-radius: 3px; background: #fff; color: inherit; width: 100%;
+                             box-sizing: border-box; }
+  input[type=text] { min-width: 90px; }
+  textarea { min-height: 3.4em; line-height: 1.4; resize: vertical; display: block; }
+  td.ck { min-width: 200px; }
+  .u { font-size: 11px; color: #7d8998; word-break: break-all; display: block; margin-top: 4px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bd: #414d5c; }
+    body { background: #16191f; color: #e9ebed; }
+    .tips { background: #192534; border-color: #539fe5; }
+    thead th { background: #232f3e; }
+    tbody tr:nth-child(even) { background: #1b232d; }
+    tr.done { background: #1c2b22 !important; }
+    tr.bad { background: #2b1d1b !important; }
+    a, button.ghost { color: #539fe5; }
+    button.ghost { background: transparent; border-color: #539fe5; }
+    input[type=text], select, textarea { background: #16191f; color: #e9ebed; border-color: #5f6b7a; }
+  }
+
+  /* 手机：表格拆成卡片，避免横向滚动 */
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    h1 { font-size: 18px; }
+    .meta { font-size: 12px; margin-bottom: 12px; }
+    .tips { margin-bottom: 14px; padding: 10px 12px; }
+    caption { display: none; }
+    table, tbody, tr, td { display: block; width: auto; }
+    thead { display: none; }
+    tbody tr { border: 1px solid var(--bd); border-radius: 10px;
+               padding: 12px 14px; margin: 0 0 14px; background: transparent; }
+    tbody tr:nth-child(even) { background: transparent; }
+    td { border: none; padding: 5px 0; }
+    td::before { content: attr(data-label); display: block; font-size: 11px;
+                 letter-spacing: .04em; color: #656d78; margin-bottom: 2px; }
+    td.idx { display: inline-block; color: #656d78; font-size: 12px; padding: 0 0 4px; }
+    td.idx::before { display: inline; content: "#"; margin: 0; font-size: inherit; }
+    td.od::before { display: none; }
+    td.od { font-size: 15px; font-weight: 600; line-height: 1.45; padding-bottom: 8px; }
+    td.link a.open { display: block; text-align: center; text-decoration: none;
+                     padding: 12px; margin-top: 2px; border: 1px solid #0972d3;
+                     border-radius: 8px; white-space: normal; }
+    .u { display: none; }
+    /* 16px 以上可避免 iOS 聚焦时自动放大 */
+    input[type=text], select, textarea { padding: 10px 8px; font-size: 16px; }
+    textarea { min-height: 4.4em; }
+    td.ck { min-width: 0; }
+    .bar { gap: 8px; }
+    button { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<h1>行程验证 · routes</h1>
+<p class="meta">来源 <code>routes.tsv</code> · 共 20 条 · 生成于 2026-08-30 17:24</p>
+
+<details class="tips" id="tips" open>
+  <summary>验证流程</summary>
+  <ul>
+    <li>点“打开”查看路线。<strong>手机上会直接唤起 Google Maps App</strong>，在 App 里改出发日期时间比网页顺手。</li>
+    <li>公共交通务必把日期改成“计划日期”的值，否则看到的是“现在出发”的班次。</li>
+    <li>把结果填进“实际耗时”，在“结论”里选通过/存疑/失败。填写内容存在这台设备的浏览器本地，刷新不丢。</li>
+    <li>地名有歧义时（同名城市、模糊路名），点路线里的起点或终点确认 Google 认成了哪里。</li>
+    <li>中国大陆的铁路和长途汽车班次 Google Maps 基本没有数据，这类行程请用 12306 或客运官网核对。</li>
+  </ul>
+</details>
+
+<div class="bar">
+  <button type="button" id="export">导出结果 TSV</button>
+  <button type="button" class="ghost" id="reset">清空填写</button>
+  <span id="summary" role="status" aria-live="polite"></span>
+</div>
+
+<table>
+  <caption>逐条核对行程；“实际耗时”填你在 Google 上看到的结果。</caption>
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">起点 → 终点</th>
+      <th scope="col">方式</th>
+      <th scope="col">计划日期</th>
+      <th scope="col">链接</th>
+      <th scope="col">实际耗时</th>
+      <th scope="col">结论</th>
+      <th scope="col">核对备注</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr data-id="1" data-origin="Milan Malpensa Airport" data-destination="GioiaHomes" data-mode="transit" data-date="2026-09-30 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Milan%20Malpensa%20Airport&amp;destination=GioiaHomes&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">1</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Milan%20Malpensa%20Airport&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Milan Malpensa Airport</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=GioiaHomes&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">GioiaHomes</a><span class="sub"><br>落地当天中午前达到住宿</span></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-09-30 周三</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Milan%20Malpensa%20Airport&amp;destination=GioiaHomes&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Milan%20Malpensa%20Airport&amp;destination=GioiaHomes&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="1" data-field="actual" aria-label="第 1 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="1" data-field="status" aria-label="第 1 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="1" data-field="checknote" rows="2" aria-label="第 1 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="2" data-origin="GioiaHomes" data-destination="斯福尔扎城堡" data-mode="transit" data-date="2026-09-30 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=GioiaHomes&amp;destination=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">2</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=GioiaHomes&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">GioiaHomes</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">斯福尔扎城堡</a></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-09-30 周三</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=GioiaHomes&amp;destination=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=GioiaHomes&amp;destination=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="2" data-field="actual" aria-label="第 2 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="2" data-field="status" aria-label="第 2 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="2" data-field="checknote" rows="2" aria-label="第 2 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="3" data-origin="斯福尔扎城堡" data-destination="圣玛丽亚感恩教堂" data-mode="walking" data-date="2026-09-30 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;destination=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">3</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">斯福尔扎城堡</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">圣玛丽亚感恩教堂</a><span class="sub"><br>参观最后的晚餐，需预约</span></td>
+      <td data-label="方式">步行</td>
+      <td class="when" data-label="计划日期">2026-09-30 周三</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;destination=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E6%96%AF%E7%A6%8F%E5%B0%94%E6%89%8E%E5%9F%8E%E5%A0%A1&amp;destination=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="3" data-field="actual" aria-label="第 3 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="3" data-field="status" aria-label="第 3 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="3" data-field="checknote" rows="2" aria-label="第 3 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="4" data-origin="圣玛丽亚感恩教堂" data-destination="米兰大教堂广场" data-mode="transit" data-date="2026-09-30 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;destination=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82%E5%B9%BF%E5%9C%BA&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">4</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">圣玛丽亚感恩教堂</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82%E5%B9%BF%E5%9C%BA&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">米兰大教堂广场</a><span class="sub"><br>米兰大教堂登顶</span></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-09-30 周三</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;destination=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82%E5%B9%BF%E5%9C%BA&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E5%9C%A3%E7%8E%9B%E4%B8%BD%E4%BA%9A%E6%84%9F%E6%81%A9%E6%95%99%E5%A0%82&amp;destination=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82%E5%B9%BF%E5%9C%BA&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="4" data-field="actual" aria-label="第 4 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="4" data-field="status" aria-label="第 4 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="4" data-field="checknote" rows="2" aria-label="第 4 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="5" data-origin="米兰大教堂" data-destination="埃马努埃莱二世长廊" data-mode="walking" data-date="2026-09-30 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82&amp;destination=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">5</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">米兰大教堂</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">埃马努埃莱二世长廊</a><span class="sub"><br>米兰大教堂登顶</span></td>
+      <td data-label="方式">步行</td>
+      <td class="when" data-label="计划日期">2026-09-30 周三</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82&amp;destination=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E7%B1%B3%E5%85%B0%E5%A4%A7%E6%95%99%E5%A0%82&amp;destination=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;travelmode=walking&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="5" data-field="actual" aria-label="第 5 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="5" data-field="status" aria-label="第 5 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="5" data-field="checknote" rows="2" aria-label="第 5 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="6" data-origin="埃马努埃莱二世长廊" data-destination="GioiaHomes" data-mode="transit" data-date="2026-09-30 周三" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;destination=GioiaHomes&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">6</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">埃马努埃莱二世长廊</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=GioiaHomes&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">GioiaHomes</a><span class="sub"><br>附近吃完饭逛逛回住宿</span></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-09-30 周三</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;destination=GioiaHomes&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E5%9F%83%E9%A9%AC%E5%8A%AA%E5%9F%83%E8%8E%B1%E4%BA%8C%E4%B8%96%E9%95%BF%E5%BB%8A&amp;destination=GioiaHomes&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="6" data-field="actual" aria-label="第 6 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="6" data-field="status" aria-label="第 6 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="6" data-field="checknote" rows="2" aria-label="第 6 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="7" data-origin="GioiaHomes" data-destination="Ortisei" data-mode="driving" data-date="2026-10-01 周四" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=GioiaHomes&amp;destination=Ortisei&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%8D%A1%E9%9B%B7%E6%89%8E%E6%B9%96">
+      <td class="idx" data-label="#">7</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=GioiaHomes&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">GioiaHomes</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a><span class="sub"><br>途经 卡雷扎湖</span><span class="sub"><br>361公里驱车5小时到达Dolomites，在Brixen入住</span></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-01 周四</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=GioiaHomes&amp;destination=Ortisei&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%8D%A1%E9%9B%B7%E6%89%8E%E6%B9%96" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=GioiaHomes&amp;destination=Ortisei&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%8D%A1%E9%9B%B7%E6%89%8E%E6%B9%96</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="7" data-field="actual" aria-label="第 7 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="7" data-field="status" aria-label="第 7 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="7" data-field="checknote" rows="2" aria-label="第 7 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="8" data-origin="Brixen" data-destination="Ortisei" data-mode="driving" data-date="2026-10-02 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=Ortisei&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">8</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a><span class="sub"><br>达到Ortisei坐缆车</span></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-02 周五</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=Ortisei&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=Ortisei&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="8" data-field="actual" aria-label="第 8 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="8" data-field="status" aria-label="第 8 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="8" data-field="checknote" rows="2" aria-label="第 8 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="9" data-origin="Ortisei" data-destination="刀锋山" data-mode="transit" data-date="2026-10-02 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=%E5%88%80%E9%94%8B%E5%B1%B1&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">9</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%88%80%E9%94%8B%E5%B1%B1&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">刀锋山</a><span class="sub"><br>从缆车站徒步约40分钟即可抵达最佳观景点</span></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-10-02 周五</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=%E5%88%80%E9%94%8B%E5%B1%B1&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=%E5%88%80%E9%94%8B%E5%B1%B1&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="9" data-field="actual" aria-label="第 9 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="9" data-field="status" aria-label="第 9 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="9" data-field="checknote" rows="2" aria-label="第 9 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="10" data-origin="刀锋山" data-destination="Ortisei" data-mode="transit" data-date="2026-10-02 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%88%80%E9%94%8B%E5%B1%B1&amp;destination=Ortisei&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">10</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%88%80%E9%94%8B%E5%B1%B1&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">刀锋山</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a><span class="sub"><br>回到Ortisei吃午饭，坐缆车</span></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-10-02 周五</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%88%80%E9%94%8B%E5%B1%B1&amp;destination=Ortisei&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E5%88%80%E9%94%8B%E5%B1%B1&amp;destination=Ortisei&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="10" data-field="actual" aria-label="第 10 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="10" data-field="status" aria-label="第 10 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="10" data-field="checknote" rows="2" aria-label="第 10 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="11" data-origin="Ortisei" data-destination="休斯高原" data-mode="transit" data-date="2026-10-02 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">11</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">休斯高原</a></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-10-02 周五</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="11" data-field="actual" aria-label="第 11 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="11" data-field="status" aria-label="第 11 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="11" data-field="checknote" rows="2" aria-label="第 11 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="12" data-origin="休斯高原" data-destination="Ortisei" data-mode="transit" data-date="2026-10-02 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;destination=Ortisei&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">12</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">休斯高原</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a></td>
+      <td data-label="方式">公共交通</td>
+      <td class="when" data-label="计划日期">2026-10-02 周五</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;destination=Ortisei&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="warn">⚠ 打开后需在页面时间面板手动设置出发/到达时间，否则按“现在”计算</span><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E4%BC%91%E6%96%AF%E9%AB%98%E5%8E%9F&amp;destination=Ortisei&amp;travelmode=transit&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="12" data-field="actual" aria-label="第 12 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="12" data-field="status" aria-label="第 12 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="12" data-field="checknote" rows="2" aria-label="第 12 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="13" data-origin="Ortisei" data-destination="Brixen" data-mode="driving" data-date="2026-10-02 周五" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">13</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Ortisei&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Ortisei</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-02 周五</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Ortisei&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="13" data-field="actual" aria-label="第 13 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="13" data-field="status" aria-label="第 13 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="13" data-field="checknote" rows="2" aria-label="第 13 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="14" data-origin="Brixen" data-destination="密苏里纳湖" data-mode="driving" data-date="2026-10-03 周六" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%B8%83%E6%8B%89%E8%80%B6%E6%96%AF%E6%B9%96">
+      <td class="idx" data-label="#">14</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">密苏里纳湖</a><span class="sub"><br>途经 布拉耶斯湖</span></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-03 周六</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%B8%83%E6%8B%89%E8%80%B6%E6%96%AF%E6%B9%96" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%B8%83%E6%8B%89%E8%80%B6%E6%96%AF%E6%B9%96</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="14" data-field="actual" aria-label="第 14 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="14" data-field="status" aria-label="第 14 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="14" data-field="checknote" rows="2" aria-label="第 14 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="15" data-origin="密苏里纳湖" data-destination="Brixen" data-mode="driving" data-date="2026-10-03 周六" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">15</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">密苏里纳湖</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-03 周六</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AF%86%E8%8B%8F%E9%87%8C%E7%BA%B3%E6%B9%96&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="15" data-field="actual" aria-label="第 15 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="15" data-field="status" aria-label="第 15 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="15" data-field="checknote" rows="2" aria-label="第 15 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="16" data-origin="Brixen" data-destination="三峰山" data-mode="driving" data-date="2026-10-04 周日" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%BD%93%E5%A4%A9%E8%A1%8C%E7%A8%8B%E7%B4%A7%EF%BC%8C%E6%97%A9%E8%B5%B7">
+      <td class="idx" data-label="#">16</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">三峰山</a><span class="sub"><br>途经 当天行程紧，早起</span></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-04 周日</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%BD%93%E5%A4%A9%E8%A1%8C%E7%A8%8B%E7%B4%A7%EF%BC%8C%E6%97%A9%E8%B5%B7" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%BD%93%E5%A4%A9%E8%A1%8C%E7%A8%8B%E7%B4%A7%EF%BC%8C%E6%97%A9%E8%B5%B7</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="16" data-field="actual" aria-label="第 16 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="16" data-field="status" aria-label="第 16 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="16" data-field="checknote" rows="2" aria-label="第 16 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="17" data-origin="三峰山" data-destination="Brixen" data-mode="driving" data-date="2026-10-04 周日" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">17</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">三峰山</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-04 周日</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%89%E5%B3%B0%E5%B1%B1&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="17" data-field="actual" aria-label="第 17 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="17" data-field="status" aria-label="第 17 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="17" data-field="checknote" rows="2" aria-label="第 17 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="18" data-origin="Brixen" data-destination="富内斯山谷" data-mode="driving" data-date="2026-10-05 周一" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%89%8D%E4%B8%80%E5%A4%A9%E6%AF%94%E8%BE%83%E7%B4%AF%EF%BC%8C%E8%BF%99%E5%A4%A9%E8%A1%8C%E7%A8%8B%E5%AE%BD%E6%9D%BE">
+      <td class="idx" data-label="#">18</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">富内斯山谷</a><span class="sub"><br>途经 前一天比较累，这天行程宽松</span></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-05 周一</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%89%8D%E4%B8%80%E5%A4%A9%E6%AF%94%E8%BE%83%E7%B4%AF%EF%BC%8C%E8%BF%99%E5%A4%A9%E8%A1%8C%E7%A8%8B%E5%AE%BD%E6%9D%BE" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US&amp;waypoints=%E5%89%8D%E4%B8%80%E5%A4%A9%E6%AF%94%E8%BE%83%E7%B4%AF%EF%BC%8C%E8%BF%99%E5%A4%A9%E8%A1%8C%E7%A8%8B%E5%AE%BD%E6%9D%BE</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="18" data-field="actual" aria-label="第 18 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="18" data-field="status" aria-label="第 18 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="18" data-field="checknote" rows="2" aria-label="第 18 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="19" data-origin="富内斯山谷" data-destination="Brixen" data-mode="driving" data-date="2026-10-05 周一" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">19</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">富内斯山谷</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-05 周一</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AF%8C%E5%86%85%E6%96%AF%E5%B1%B1%E8%B0%B7&amp;destination=Brixen&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="19" data-field="actual" aria-label="第 19 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="19" data-field="status" aria-label="第 19 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="19" data-field="checknote" rows="2" aria-label="第 19 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+    <tr data-id="20" data-origin="Brixen" data-destination="威尼斯" data-mode="driving" data-date="2026-10-06 周二" data-url="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%A8%81%E5%B0%BC%E6%96%AF&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US">
+      <td class="idx" data-label="#">20</td>
+      <td class="od" data-label="路线"><a href="https://www.google.com/maps/search/?api=1&amp;query=Brixen&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">Brixen</a> → <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%A8%81%E5%B0%BC%E6%96%AF&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">威尼斯</a></td>
+      <td data-label="方式">自驾</td>
+      <td class="when" data-label="计划日期">2026-10-06 周二</td>
+      <td class="link" data-label="链接"><a class="open" href="https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%A8%81%E5%B0%BC%E6%96%AF&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US" target="_blank" rel="noopener noreferrer">打开 ↗</a><span class="u">https://www.google.com/maps/dir/?api=1&amp;origin=Brixen&amp;destination=%E5%A8%81%E5%B0%BC%E6%96%AF&amp;travelmode=driving&amp;hl=zh-CN&amp;gl=US</span></td>
+      <td data-label="实际耗时"><input type="text" data-row="20" data-field="actual" aria-label="第 20 条实际耗时" placeholder="如 2h40m"></td>
+      <td data-label="结论"><select data-row="20" data-field="status" aria-label="第 20 条结论">
+        <option value="">未验证</option><option value="pass">通过</option>
+        <option value="doubt">存疑</option><option value="fail">失败</option></select></td>
+      <td class="ck" data-label="核对备注"><textarea data-row="20" data-field="checknote" rows="2" aria-label="第 20 条核对备注" placeholder="班次/换乘/问题"></textarea></td>
+    </tr>
+  </tbody>
+</table>
+
+<script>
+(function () {
+  var KEY = "mapcheck:" + document.title;
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+
+  // 手机首屏别被说明占满，窄屏默认收起
+  if (window.matchMedia("(max-width: 640px)").matches) {
+    document.getElementById("tips").open = false;
+  }
+
+  var fields = Array.prototype.slice.call(document.querySelectorAll("[data-row]"));
+
+  function save() {
+    state = {};
+    fields.forEach(function (el) {
+      var id = el.dataset.row, k = el.dataset.field;
+      if (!el.value) return;
+      (state[id] = state[id] || {})[k] = el.value;
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function paint() {
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) {
+      var sel = tr.querySelector("[data-field=status]");
+      tr.classList.toggle("done", sel.value === "pass");
+      tr.classList.toggle("bad", sel.value === "fail" || sel.value === "doubt");
+    });
+    var counts = { pass: 0, fail: 0, doubt: 0, "": 0 };
+    document.querySelectorAll("[data-field=status]").forEach(function (s) {
+      counts[s.value] = (counts[s.value] || 0) + 1;
+    });
+    document.getElementById("summary").textContent =
+      "通过 " + counts.pass + " · 存疑 " + counts.doubt +
+      " · 失败 " + counts.fail + " · 未验证 " + counts[""];
+  }
+
+  fields.forEach(function (el) {
+    var saved = state[el.dataset.row];
+    if (saved && saved[el.dataset.field] != null) el.value = saved[el.dataset.field];
+    el.addEventListener("change", function () { save(); paint(); });
+    el.addEventListener("input", save);
+  });
+  paint();
+
+  document.getElementById("export").addEventListener("click", function () {
+    var head = ["id", "origin", "destination", "mode", "date",
+                "actual", "status", "check_note", "url"];
+    var lines = [head.join("\t")];
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) {
+      function f(name) {
+        var el = tr.querySelector("[data-field=" + name + "]");
+        return (el ? el.value : "").replace(/[\t\r\n]+/g, " ");
+      }
+      lines.push([tr.dataset.id, tr.dataset.origin, tr.dataset.destination,
+                  tr.dataset.mode, tr.dataset.date,
+                  f("actual"), f("status"), f("checknote"), tr.dataset.url].join("\t"));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "verify_result.tsv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("清空所有已填写的实际耗时和结论？")) return;
+    fields.forEach(function (el) { el.value = ""; });
+    save(); paint();
+  });
+})();
+</script>
+</body>
+</html>

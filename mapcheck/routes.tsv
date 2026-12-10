@@ -1,0 +1,22 @@
+id	origin	destination	mode	date	waypoints	note
+1	Milan Malpensa Airport	GioiaHomes	transit	2026-09-30		落地当天中午前达到住宿
+2	GioiaHomes	斯福尔扎城堡	transit	2026-09-30		
+3	斯福尔扎城堡	圣玛丽亚感恩教堂	walking	2026-09-30		参观最后的晚餐，需预约
+4	圣玛丽亚感恩教堂	米兰大教堂广场	transit	2026-09-30		米兰大教堂登顶
+5	米兰大教堂	埃马努埃莱二世长廊	walking	2026-09-30		米兰大教堂登顶
+6	埃马努埃莱二世长廊	GioiaHomes	transit	2026-09-30		附近吃完饭逛逛回住宿
+7	GioiaHomes	Ortisei	driving	2026-10-01	卡雷扎湖	361公里驱车5小时到达Dolomites，在Brixen入住
+8	Brixen	Ortisei	driving	2026-10-02		达到Ortisei坐缆车
+9	Ortisei	刀锋山	transit	2026-10-02		从缆车站徒步约40分钟即可抵达最佳观景点
+10	刀锋山	Ortisei	transit	2026-10-02		回到Ortisei吃午饭，坐缆车
+11	Ortisei	休斯高原	transit	2026-10-02		
+12	休斯高原	Ortisei	transit	2026-10-02		
+13	Ortisei	Brixen	driving	2026-10-02		
+14	Brixen	密苏里纳湖	driving	2026-10-03	布拉耶斯湖	
+15	密苏里纳湖	Brixen	driving	2026-10-03
+16	Brixen	三峰山	driving	2026-10-04	当天行程紧，早起
+17	三峰山	Brixen	driving	2026-10-04	
+18	Brixen	富内斯山谷	driving	2026-10-05	前一天比较累，这天行程宽松
+19	富内斯山谷	Brixen	driving	2026-10-05	
+20	Brixen	Four Points by Sheraton Venice Mestre	driving	2026-10-06	到达威尼斯
+21	Four Points by Sheraton Venice Mestre
